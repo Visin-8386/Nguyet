@@ -104,7 +104,21 @@ casau_2.jpg
 
 - Chỉ những cặp **đủ cả `xxx` và `xxx_2`** mới vào pool. Thiếu một ảnh → bỏ qua + in cảnh báo, không làm hỏng game.
 - Hỗ trợ `.png`, `.jpg`, `.jpeg`, `.webp`, **không phân biệt hoa thường**.
-- Ảnh được thu nhỏ về cạnh dài tối đa **1280 px**, giữ tỉ lệ, xuất **WebP quality 82** vào `public/assets/`.
+- Ảnh được thu nhỏ về cạnh dài tối đa **1280 px**, giữ tỉ lệ, xuất **WebP quality 82** vào `public/assets/` (**giữ nền trong suốt** nếu ảnh nguồn có alpha).
+
+### Nguồn ảnh thẻ con vật (tách nền)
+
+4 ảnh thẻ (Bồ nông, Cá sấu, Hổ, Chim) đã được thay bằng ảnh **tách nền trong suốt** từ [PNGimg](https://pngimg.com/) (đã chuyển sang WebP, bỏ dải chữ cũ — tên con vật vẫn do game hiển thị riêng):
+
+| Con       | Nguồn                                       |
+| --------- | ------------------------------------------- |
+| Bồ nông   | https://pngimg.com/images/animals/pelican   |
+| Cá sấu    | https://pngimg.com/images/animals/crocodile |
+| Hổ        | https://pngimg.com/images/animals/tiger     |
+| Chim (Mi) | https://pngimg.com/images/animals/sparrow   |
+
+**Bản quyền:** PNGimg dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — **chỉ dùng phi thương mại, phải ghi credit**. Nếu bạn định dùng game cho mục đích thương mại, hãy thay bằng ảnh có giấy phép phù hợp. Ảnh poster `*_2` và các ảnh nguồn khác vẫn giữ nguyên từ bộ sưu tập gốc.
+
 - Tên hiển thị lấy từ `shared/animal-labels.json`; id không có trong file này sẽ hiển thị chính tên file.
 
 ```json
