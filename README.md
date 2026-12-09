@@ -130,6 +130,11 @@ Poster `*_2` cho 9 con mới được tạo từ chính ảnh thẻ tách nền 
 
 **Bản quyền:** Ảnh PNGimg dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — **chỉ dùng phi thương mại, phải ghi credit**. Nếu dùng thương mại, hãy thay bằng ảnh có giấy phép phù hợp.
 
+**Hai bộ ảnh cùng tồn tại** (không bộ nào bị thay thế):
+
+- `public/assets/<id>.webp` — **đã tách nền, trong suốt** — đang dùng cho ảnh thẻ trong game.
+- `public/original/` — **chưa tách nền, còn nguyên nền** — bản lưu gốc: 4 ảnh thẻ đầu khôi phục từ commit `10f35a6` + 13 poster `_2`. Xem chi tiết trong `public/original/README.md`. Game không đọc thư mục này; bạn có thể dùng lại bất cứ lúc nào. Đặt ngoài `public/assets/` vì `sync-assets` xoá thư mục đó khi build.
+
 - Tên hiển thị lấy từ `shared/animal-labels.json`; id không có trong file này sẽ hiển thị chính tên file.
 - Lúc **quay số** hiện đủ mọi con trong pool, nhưng lúc **chốt** chỉ chọn trong `POSTER_READY_IDS` (`src/config.ts`) — hiện là 4 con có poster giới thiệu gốc (Bồ nông, Cá sấu hoa cà, Hổ Đông Dương, Mi Langbian) để cú vuốt luôn kéo ra được poster thật. Thêm poster gốc cho con khác thì thêm id vào danh sách này.
 
@@ -205,7 +210,8 @@ tests/
 public/
   models/          gesture_recognizer.task (float16)
   wasm/            wasm khớp @mediapipe/tasks-vision 1.2.3
-  assets/          ảnh WebP + manifest.json (commit)
+  assets/          ảnh WebP ĐÃ tách nền + manifest.json (commit)
+  original/        ảnh gốc CHƯA tách nền (bản lưu, commit)
 shared/
   animal-labels.json
 ```
@@ -344,7 +350,7 @@ Các file `public/models/`, `public/wasm/`, `public/assets/` phải được com
 - Nhận diện trình duyệt nhúng dựa trên User-Agent, có thể bỏ sót ứng dụng mới.
 - Nút toàn màn hình bị ẩn trên iPhone Safari; wake lock phụ thuộc trình duyệt và có thể bị hệ điều hành thu hồi khi pin yếu.
 - Pool hiện có 13 con. Thêm ảnh theo mục 4 để phong phú hơn.
-- Thư mục ảnh nguồn `hoang/` bị gitignore (không commit) — repo chỉ giữ WebP đã nén. Nên backup ảnh gốc ở nơi khác để có thể tái tạo khi cần.
+- Thư mục ảnh nguồn `hoang/` bị gitignore (không commit). Bản gốc **đã tách nền** nằm ở `public/assets/*.webp`, bản **chưa tách nền** nằm ở `public/original/` — cả hai đều được commit. Ảnh PNG trên máy (`hoang/`) chỉ là nguồn để `npm run sync-assets` tạo lại WebP.
 - Ảnh poster `ho_2` và `mi_2` có con vật nằm ngược — đây là **thiết kế gốc** của poster (thông điệp bảo tồn), không phải lỗi hiển thị.
 
 ---
