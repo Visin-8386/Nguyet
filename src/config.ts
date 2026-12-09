@@ -94,6 +94,13 @@ export const GAME = {
  */
 export const POSTER_READY_IDS = ["bonong", "casau", "ho", "mi"] as const;
 
+/**
+ * id có ảnh gốc CHƯA tách nền tại `public/original/card-<id>.webp`.
+ * Khi quay số dùng ảnh tách nền (`assets/<id>.webp`), khi lật thẻ dùng ảnh gốc này.
+ * Con không có trong danh sách thì vẫn dùng ảnh tách nền (không bị ảnh hỏng).
+ */
+export const ORIGINAL_CARD_IDS = ["bonong", "casau", "ho", "mi"] as const;
+
 /** Chỉ số landmark dùng để tính tâm lòng bàn tay: cổ tay + gốc 4 ngón. */
 export const PALM_CENTER_INDICES = [0, 5, 9, 13, 17] as const;
 /** Cổ tay – gốc ngón giữa: dùng để "chuẩn hoá" theo kích thước bàn tay. */

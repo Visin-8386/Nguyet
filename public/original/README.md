@@ -21,5 +21,6 @@ Cả 17 file đều **không trong suốt** (RGB, hoặc RGBA alpha ~197–255) 
 
 ## Dùng ảnh gốc thế nào
 
-- Đây là bản lưu, **game không đọc thư mục này**. Muốn đổi game sang ảnh gốc, copy file đè lên bản trong `public/assets/` (nhớ backup trước) hoặc sửa đường dẫn trong `public/assets/manifest.json`.
+- **Game có đọc 4 file `card-*.webp`**: lúc quay số dùng ảnh tách nền ở `public/assets/`, lúc dừng/lật thẻ chuyển sang ảnh gốc có nền ở đây. Muốn con nào dùng ảnh gốc, thêm id vào `ORIGINAL_CARD_IDS` trong `src/config.ts` và đặt file `card-<id>.webp` vào thư mục này.
+- 13 file `poster-*.webp` chỉ là bản sao lưu poster; game vẫn đọc poster từ `public/assets/<id>_2.webp`.
 - `hoang/` trên máy bạn cũng có ảnh nguồn PNG, nhưng nằm ngoài git (`.gitignore`). Thư mục này được commit nên dù máy có sự cố vẫn còn.

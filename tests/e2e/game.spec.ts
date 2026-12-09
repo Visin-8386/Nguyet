@@ -64,7 +64,7 @@ test("luồng chơi bằng bàn phím: chờ → quay → bắt → lật → gi
   await expect(page.locator("#game")).toBeVisible({ timeout: 15_000 });
   const game = page.locator("#game");
 
-  // WAITING --OPEN--> SPINNING
+  // WAITING --OPEN--> SPINNING (camera giả không có tay → ảnh quay được kiểm tra ở test dưới).
   await page.keyboard.press("Space");
   await expect(game).toHaveAttribute("data-state", "SPINNING");
 
@@ -77,7 +77,8 @@ test("luồng chơi bằng bàn phím: chờ → quay → bắt → lật → gi
   // CAUGHT --OPEN--> REVEAL
   await page.keyboard.press("Space");
   await expect(game).toHaveAttribute("data-state", "REVEAL");
-  await expect(page.locator("#animal-image")).toHaveAttribute("src", /\.webp/);
+  // Sau khi dừng/lật thẻ: dùng ảnh gốc CÓ NỀN thay vì ảnh tách nền lúc quay.
+  await expect(page.locator("#animal-image")).toHaveAttribute("src", /\/original\/card-.*\.webp$/);
   await expect(page.locator("#animal-name")).not.toBeEmpty();
   // Chốt chỉ chọn trong 4 con có poster gốc để kéo poster luôn hoạt động.
   expect(["Bồ nông", "Cá sấu hoa cà", "Hổ Đông Dương", "Mi Langbian"]).toContain(
@@ -98,6 +99,33 @@ test("luồng chơi bằng bàn phím: chờ → quay → bắt → lật → gi
   await expect(game).toHaveAttribute("data-state", "SPINNING");
 
   expect(consoleErrors).toEqual([]);
+});
+
+test.describe("chế độ không camera", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("quay dùng ảnh tách nền, lật thẻ dùng ảnh gốc có nền", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto("/");
+    await expect(page.locator("#start-screen")).toBeVisible({ timeout: 15_000 });
+    await page.locator("#btn-start-no-camera").click();
+    await expect(page.locator("#game")).toBeVisible({ timeout: 15_000 });
+    const game = page.locator("#game");
+
+    // Chế độ bàn phím luôn coi là "có tay" → slot quay ngay.
+    await page.keyboard.press("Space");
+    await expect(game).toHaveAttribute("data-state", "SPINNING");
+    await expect(page.locator("#animal-image")).toHaveAttribute("src", /\/assets\/[^/]+\.webp$/);
+
+    await page.keyboard.press("KeyF");
+    await expect(game).toHaveAttribute("data-state", "CAUGHT");
+    await page.keyboard.press("Space");
+    await expect(game).toHaveAttribute("data-state", "REVEAL");
+    await expect(page.locator("#animal-image")).toHaveAttribute(
+      "src",
+      /\/original\/card-.*\.webp$/,
+    );
+  });
 });
 
 test("chặn fetch ra ngoài origin", async ({ page }) => {

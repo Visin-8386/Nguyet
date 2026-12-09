@@ -3,7 +3,7 @@
  * kèm thanh tiến trình. Ảnh được sync từ thư mục nguồn bởi scripts/sync-assets.mjs.
  */
 
-import { MANIFEST_URL } from "./config";
+import { MANIFEST_URL, ORIGINAL_CARD_IDS } from "./config";
 
 const BASE: string = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
@@ -12,10 +12,12 @@ const BASE: string = import.meta.env.BASE_URL.endsWith("/")
 export interface AnimalAsset {
   id: string;
   label: string;
-  /** URL đầy đủ (đã ghép BASE_URL) tới ảnh con vật. */
+  /** URL đầy đủ (đã ghép BASE_URL) tới ảnh con vật ĐÃ tách nền (dùng lúc quay số). */
   animal: string;
   /** URL đầy đủ tới poster giới thiệu "BÁO ĐỘNG". */
   intro: string;
+  /** URL ảnh gốc CHƯA tách nền (dùng sau khi lật thẻ); không có thì để undefined. */
+  original?: string;
 }
 
 interface RawManifestEntry {
@@ -48,6 +50,7 @@ export async function fetchAnimals(): Promise<AnimalAsset[]> {
   const raw: unknown = await response.json();
   if (!Array.isArray(raw)) throw new Error("manifest.json không hợp lệ (không phải mảng).");
 
+  const originalIds = new Set<string>(ORIGINAL_CARD_IDS);
   const animals: AnimalAsset[] = [];
   for (const entry of raw as RawManifestEntry[]) {
     if (
@@ -64,6 +67,10 @@ export async function fetchAnimals(): Promise<AnimalAsset[]> {
       label: typeof entry.label === "string" && entry.label ? entry.label : entry.id,
       animal: withBase(entry.animal),
       intro: withBase(entry.intro),
+      // Ảnh gốc nằm ngoài public/assets để sync-assets không xoá khi build.
+      ...(originalIds.has(entry.id)
+        ? { original: withBase(`original/card-${entry.id}.webp`) }
+        : {}),
     });
   }
   return animals;
@@ -74,7 +81,7 @@ export async function preloadAnimals(
   animals: AnimalAsset[],
   onProgress?: (progress: number) => void,
 ): Promise<void> {
-  const urls = animals.flatMap((a) => [a.animal, a.intro]);
+  const urls = animals.flatMap((a) => [a.animal, a.intro, ...(a.original ? [a.original] : [])]);
   if (urls.length === 0) {
     onProgress?.(1);
     return;

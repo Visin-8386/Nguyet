@@ -149,7 +149,7 @@ export class GameView {
     this.handIndicatorText.textContent = present ? "Đã thấy tay" : "Chưa thấy tay";
   }
 
-  /** Hiển thị ảnh con vật trong lúc quay số (slot). */
+  /** Lúc quay số: dùng ảnh ĐÃ tách nền để thẻ nổi trên lòng bàn tay. */
   showSlot(animal: AnimalAsset): void {
     this.card.classList.remove("is-idle", "is-mystery");
     this.animalImage.src = animal.animal;
@@ -176,9 +176,9 @@ export class GameView {
     playMysteryShake(this.mysteryBox);
   }
 
-  /** REVEAL: gắn ảnh con vật + lật thẻ 3D + confetti. */
+  /** REVEAL: gắn ảnh con vật + lật thẻ 3D + confetti. Dùng bản gốc có nền nếu có. */
   revealAnimal(animal: AnimalAsset): void {
-    this.animalImage.src = animal.animal;
+    this.animalImage.src = animal.original ?? animal.animal;
     this.animalImage.alt = animal.label;
     this.animalName.textContent = animal.label;
     this.animalImage.hidden = false;

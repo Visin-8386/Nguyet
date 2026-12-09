@@ -133,7 +133,9 @@ Poster `*_2` cho 9 con mới được tạo từ chính ảnh thẻ tách nền 
 **Hai bộ ảnh cùng tồn tại** (không bộ nào bị thay thế):
 
 - `public/assets/<id>.webp` — **đã tách nền, trong suốt** — đang dùng cho ảnh thẻ trong game.
-- `public/original/` — **chưa tách nền, còn nguyên nền** — bản lưu gốc: 4 ảnh thẻ đầu khôi phục từ commit `10f35a6` + 13 poster `_2`. Xem chi tiết trong `public/original/README.md`. Game không đọc thư mục này; bạn có thể dùng lại bất cứ lúc nào. Đặt ngoài `public/assets/` vì `sync-assets` xoá thư mục đó khi build.
+- `public/original/` — **chưa tách nền, còn nguyên nền** — bản lưu gốc: 4 ảnh thẻ đầu khôi phục từ commit `10f35a6` + 13 poster `_2`. Xem chi tiết trong `public/original/README.md`. Đặt ngoài `public/assets/` vì `sync-assets` xoá thư mục đó khi build.
+
+Game dùng **cả hai bộ theo trạng thái**: lúc **quay số** hiện ảnh tách nền (`assets/<id>.webp`) để thẻ nổi trên lòng bàn tay; lúc **dừng/lật thẻ** đổi sang ảnh gốc có nền (`original/card-<id>.webp`) cho 4 con trong `ORIGINAL_CARD_IDS` (`src/config.ts`). Con không có bản gốc thì vẫn dùng ảnh tách nền. Hai ảnh đều được preload trước khi vào game.
 
 - Tên hiển thị lấy từ `shared/animal-labels.json`; id không có trong file này sẽ hiển thị chính tên file.
 - Lúc **quay số** hiện đủ mọi con trong pool, nhưng lúc **chốt** chỉ chọn trong `POSTER_READY_IDS` (`src/config.ts`) — hiện là 4 con có poster giới thiệu gốc (Bồ nông, Cá sấu hoa cà, Hổ Đông Dương, Mi Langbian) để cú vuốt luôn kéo ra được poster thật. Thêm poster gốc cho con khác thì thêm id vào danh sách này.
