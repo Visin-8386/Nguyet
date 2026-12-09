@@ -32,16 +32,18 @@ test("vào thẳng camera: video chạy, không request ngoài origin", async ({
   expect(await page.locator("#game").getAttribute("data-state")).toBe("WAITING");
 
   const video = page.locator("#camera-video");
+  // Máy chậm có thể tự hạ độ phân giải → stream restart và videoWidth về 0 trong chốc lát.
+  // Poll cả điều kiện "có khung hình và đang phát" thay vì đọc một lần.
   await expect
-    .poll(() => video.evaluate((el) => (el as HTMLVideoElement).videoWidth), { timeout: 20_000 })
-    .toBeGreaterThan(0);
-
-  const info = await video.evaluate((el) => {
-    const e = el as HTMLVideoElement;
-    return { width: e.videoWidth, height: e.videoHeight, paused: e.paused };
-  });
-  expect(info.width).toBeGreaterThan(0);
-  expect(info.paused).toBe(false);
+    .poll(
+      () =>
+        video.evaluate((el) => {
+          const e = el as HTMLVideoElement;
+          return e.videoWidth > 0 && !e.paused;
+        }),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
 
   expect(externalRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
@@ -77,6 +79,10 @@ test("luồng chơi bằng bàn phím: chờ → quay → bắt → lật → gi
   await expect(game).toHaveAttribute("data-state", "REVEAL");
   await expect(page.locator("#animal-image")).toHaveAttribute("src", /\.webp/);
   await expect(page.locator("#animal-name")).not.toBeEmpty();
+  // Chốt chỉ chọn trong 4 con có poster gốc để kéo poster luôn hoạt động.
+  expect(["Bồ nông", "Cá sấu hoa cà", "Hổ Đông Dương", "Mi Langbian"]).toContain(
+    await page.locator("#animal-name").textContent(),
+  );
 
   // REVEAL --SWIPE_LR--> INTRO
   await page.keyboard.press("ArrowRight");

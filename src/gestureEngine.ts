@@ -102,6 +102,8 @@ export class GestureEngine {
   private current: GestureName = "none";
   private candidate: GestureName = "none";
   private candidateSince = 0;
+  /** Lần cuối tay còn xòe / không có tay — dùng cho fallback "nắm mềm" theo thời gian. */
+  private notOpenSince = 0;
 
   private lastFrame: HandFrame | null = null;
   private lastCategory = "None";
@@ -303,45 +305,43 @@ export class GestureEngine {
     };
   }
 
-  /** Hysteresis + yêu cầu ổn định >= stableMs trước khi xác nhận cử chỉ. */
+  /**
+   * Ưu tiên bằng chứng rõ ràng (nắm/xòe) trước, hysteresis sau, và yêu cầu ổn định
+   * >= stableMs trước khi xác nhận cử chỉ.
+   */
   private updateGesture(frame: HandFrame, now: number): void {
     const category = this.lastCategory;
     const score = this.lastScore;
     const reliableLandmarks = frame.handSize >= GESTURE.minHandSizePx;
+    const lmOpen = frame.isOpen;
+    const lmFist = frame.isFist;
+
+    // Tay không xòe liên tục đủ lâu → coi là nắm (motion blur chỉ kéo dài vài khung).
+    if (lmOpen || category === "Open_Palm") this.notOpenSince = now;
+    const softFist =
+      reliableLandmarks &&
+      !lmOpen &&
+      category !== "Open_Palm" &&
+      now - this.notOpenSince >= GESTURE.softFistMs;
+
+    const modelFist = category === "Closed_Fist" && score >= GESTURE.fistScore;
+    const modelOpen = category === "Open_Palm" && score >= GESTURE.openScore;
+    // Nắm thắng khi landmark xác nhận, hoặc model nói nắm mà landmark không nói xòe.
+    const fistEvidence = lmFist || (modelFist && !lmOpen) || softFist;
+    const openEvidence = lmOpen || modelOpen;
 
     let raw: GestureName = "none";
-
-    // Hysteresis: đang giữ cử chỉ nào thì chỉ cần score > exitScore để giữ,
-    // nhờ vậy cử chỉ không bị nhấp nháy khi score dao động quanh ngưỡng.
-    if (
-      this.current === "open" &&
-      ((category === "Open_Palm" && score >= GESTURE.exitScore) || frame.isOpen)
-    ) {
+    if (fistEvidence) {
+      raw = "fist";
+    } else if (openEvidence) {
       raw = "open";
-    } else if (
-      category === "Open_Palm" &&
-      score >= GESTURE.openScore &&
-      (!reliableLandmarks || frame.isOpen)
-    ) {
-      raw = "open";
-    } else if (frame.isOpen && reliableLandmarks && score >= 0.35) {
-      // Fallback dựa trên landmark khi MediaPipe phân loại "None" do motion blur.
+    } else if (this.current === "open" && category === "Open_Palm" && score >= GESTURE.exitScore) {
       raw = "open";
     } else if (
       this.current === "fist" &&
-      ((category === "Closed_Fist" && score >= GESTURE.exitScore) || frame.isFist)
-    ) {
-      raw = "fist";
-    } else if (
       category === "Closed_Fist" &&
-      score >= GESTURE.fistScore &&
-      (!reliableLandmarks || frame.isFist)
+      score >= GESTURE.exitScore
     ) {
-      raw = "fist";
-    } else if (frame.isFist && reliableLandmarks && score >= 0.35) {
-      // Fallback dựa trên landmark khi MediaPipe phân loại "None".
-      // KHÔNG đoán "nắm" chỉ vì tay trông không xòe: lúc vuốt nhanh landmark bị nhoè
-      // và sẽ bị chốt nhầm con vật. Chỉ nhận khi landmark xác nhận rõ là nắm.
       raw = "fist";
     }
 
@@ -362,6 +362,7 @@ export class GestureEngine {
 
   private handleNoHand(now: number): void {
     this.lastFrame = null;
+    this.notOpenSince = now;
     this.swipeDetector.reset();
     if (!this.handPresent) return;
     if (now - this.lastHandTs >= GESTURE.handLostMs) {

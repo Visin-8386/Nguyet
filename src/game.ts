@@ -6,7 +6,7 @@
 
 import { fetchAnimals, preloadAnimals, type AnimalAsset } from "./assets";
 import { Camera, computeCover } from "./camera";
-import { GAME, MEDIAPIPE, PERF } from "./config";
+import { GAME, MEDIAPIPE, PERF, POSTER_READY_IDS } from "./config";
 import { GestureEngine, type GestureEvent } from "./gestureEngine";
 import { attachKeyboard, type GestureInputHandlers } from "./input/keyboard";
 import { attachTouchControls } from "./input/touch";
@@ -60,6 +60,8 @@ export class Game {
     dCutoff: 2,
   });
   private readonly animals: AnimalAsset[];
+  /** Con có poster gốc — chỉ nhóm này được chốt để kéo poster luôn hoạt động. */
+  private readonly posterAnimals: AnimalAsset[];
 
   private camera: Camera | null = null;
   private engine: GestureEngine | null = null;
@@ -121,6 +123,10 @@ export class Game {
     this.audio = audio;
     this.overlay = overlay;
     this.animals = animals;
+    const ready = new Set<string>(POSTER_READY_IDS);
+    const withPoster = animals.filter((animal) => ready.has(animal.id));
+    // Nếu không khớp id nào (đổi tên ảnh), giữ nguyên toàn bộ để game vẫn chơi được.
+    this.posterAnimals = withPoster.length > 0 ? withPoster : animals;
   }
 
   static async create(
@@ -270,7 +276,9 @@ export class Game {
         this.lastSlotAt = now() - GAME.slotMs; // quay ngay khung hình kế tiếp
         break;
       case "CAUGHT":
-        this.caughtAnimal = this.currentAnimal ?? this.animals[0] ?? null;
+        // Lúc quay hiện đủ các con, nhưng CHỐT chỉ chọn con có poster gốc.
+        this.caughtAnimal =
+          this.pickPosterAnimal() ?? this.currentAnimal ?? this.animals[0] ?? null;
         this.view.showMystery();
         this.audio.play("catch");
         break;
@@ -556,6 +564,26 @@ export class Game {
     const scale = Math.max(0.3, Math.min(0.7, frame.handSize / 300));
     scene.style.transition = "transform 0.08s linear";
     scene.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
+  }
+
+  /** Chọn ngẫu nhiên 1 con có poster gốc (tránh lặp con vừa chốt nếu có thể). */
+  private pickPosterAnimal(): AnimalAsset | null {
+    const pool = this.posterAnimals;
+    if (pool.length === 0) return null;
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    let index = buffer[0] % pool.length;
+    let guard = 0;
+    while (
+      pool.length > 1 &&
+      this.caughtAnimal &&
+      pool[index].id === this.caughtAnimal.id &&
+      guard < 8
+    ) {
+      index = (index + 1) % pool.length;
+      guard += 1;
+    }
+    return pool[index];
   }
 
   /** Đổi ảnh slot bằng crypto.getRandomValues, không lặp cùng con hai lần liền. */

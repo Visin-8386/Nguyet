@@ -131,6 +131,7 @@ Poster `*_2` cho 9 con mới được tạo từ chính ảnh thẻ tách nền 
 **Bản quyền:** Ảnh PNGimg dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — **chỉ dùng phi thương mại, phải ghi credit**. Nếu dùng thương mại, hãy thay bằng ảnh có giấy phép phù hợp.
 
 - Tên hiển thị lấy từ `shared/animal-labels.json`; id không có trong file này sẽ hiển thị chính tên file.
+- Lúc **quay số** hiện đủ mọi con trong pool, nhưng lúc **chốt** chỉ chọn trong `POSTER_READY_IDS` (`src/config.ts`) — hiện là 4 con có poster giới thiệu gốc (Bồ nông, Cá sấu hoa cà, Hổ Đông Dương, Mi Langbian) để cú vuốt luôn kéo ra được poster thật. Thêm poster gốc cho con khác thì thêm id vào danh sách này.
 
 ```json
 {

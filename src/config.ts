@@ -34,6 +34,8 @@ export const GESTURE = {
   exitScore: 0.45,
   /** Cử chỉ phải ổn định liên tục >= 60ms mới được xác nhận. */
   stableMs: 60,
+  /** Tay không xòe liên tục >= 500ms (model không nói Open_Palm) → coi là nắm. */
+  softFistMs: 500,
   /** Mất tay quá 500ms thì coi là không có tay (chịu được tracking chập chờn). */
   handLostMs: 500,
   /** Bàn tay nhỏ hơn ~28px (quá xa camera) thì không kiểm tra landmark nữa. */
@@ -84,6 +86,13 @@ export const GAME = {
   /** Chờ sau khi tự mở hộp (CAUGHT → REVEAL) rồi mới chuyển tiếp cú vuốt sang poster (ms). */
   swipeAfterOpenMs: 500,
 };
+
+/**
+ * id các con có poster giới thiệu GỐC do người dùng chuẩn bị.
+ * Khi quay số vẫn hiện đủ mọi con, nhưng lúc CHỐT chỉ chọn trong nhóm này để
+ * cú vuốt luôn kéo ra được poster thật. Sửa danh sách khi thay poster.
+ */
+export const POSTER_READY_IDS = ["bonong", "casau", "ho", "mi"] as const;
 
 /** Chỉ số landmark dùng để tính tâm lòng bàn tay: cổ tay + gốc 4 ngón. */
 export const PALM_CENTER_INDICES = [0, 5, 9, 13, 17] as const;
