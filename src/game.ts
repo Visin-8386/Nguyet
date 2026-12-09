@@ -455,12 +455,11 @@ export class Game {
         this.view.cardScene.classList.remove("is-idle", "is-mystery");
       }
     }
-    // Ẩn thẻ nếu bất kỳ trạng thái nào cũng không có tay (trừ REVEAL — giữ ảnh đã lật).
-    if (this.mode === "camera" && !hasHand && this.state !== "REVEAL") {
-      this.view.cardScene.classList.add("is-hidden");
-    } else if (this.mode === "camera" && hasHand) {
-      this.view.cardScene.classList.remove("is-hidden");
-    }
+    // Chế độ camera: không có tay → ẩn MỌI hình (thẻ và poster giới thiệu),
+    // ở mọi trạng thái kể cả REVEAL/INTRO. Có tay lại thì hiện lại.
+    const noHand = this.mode === "camera" && !hasHand;
+    this.view.cardScene.classList.toggle("is-hidden", noHand);
+    this.view.cardArea.classList.toggle("no-hand", noHand);
 
     // Timeout mất tay 8s (mọi trạng thái trừ INTRO)
     if (

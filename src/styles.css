@@ -616,6 +616,11 @@ body.no-camera #overlay-canvas {
   transform: scale(0.86);
 }
 
+/* Không có bàn tay trước camera: ẩn cả poster giới thiệu. */
+.card-area.no-hand .intro-image {
+  visibility: hidden;
+}
+
 /* HUD dưới */
 .hud {
   flex: 0 0 auto;
