@@ -6,10 +6,28 @@
     "intro": "assets/bonong_2.webp"
   },
   {
+    "id": "capybara",
+    "label": "Capybara",
+    "animal": "assets/capybara.webp",
+    "intro": "assets/capybara_2.webp"
+  },
+  {
     "id": "casau",
     "label": "Cá sấu hoa cà",
     "animal": "assets/casau.webp",
     "intro": "assets/casau_2.webp"
+  },
+  {
+    "id": "cumeo",
+    "label": "Cú mèo",
+    "animal": "assets/cumeo.webp",
+    "intro": "assets/cumeo_2.webp"
+  },
+  {
+    "id": "cuu",
+    "label": "Cừu",
+    "animal": "assets/cuu.webp",
+    "intro": "assets/cuu_2.webp"
   },
   {
     "id": "ho",
@@ -22,5 +40,41 @@
     "label": "Mi Langbian",
     "animal": "assets/mi.webp",
     "intro": "assets/mi_2.webp"
+  },
+  {
+    "id": "saola",
+    "label": "Saola",
+    "animal": "assets/saola.webp",
+    "intro": "assets/saola_2.webp"
+  },
+  {
+    "id": "seu",
+    "label": "Sếu đầu đỏ",
+    "animal": "assets/seu.webp",
+    "intro": "assets/seu_2.webp"
+  },
+  {
+    "id": "tegiac",
+    "label": "Tê giác Java",
+    "animal": "assets/tegiac.webp",
+    "intro": "assets/tegiac_2.webp"
+  },
+  {
+    "id": "tete",
+    "label": "Tê tê",
+    "animal": "assets/tete.webp",
+    "intro": "assets/tete_2.webp"
+  },
+  {
+    "id": "voi",
+    "label": "Voi châu Á",
+    "animal": "assets/voi.webp",
+    "intro": "assets/voi_2.webp"
+  },
+  {
+    "id": "vuon",
+    "label": "Vượn đen tuyền",
+    "animal": "assets/vuon.webp",
+    "intro": "assets/vuon_2.webp"
   }
 ]

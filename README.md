@@ -108,16 +108,27 @@ casau_2.jpg
 
 ### Nguồn ảnh thẻ con vật (tách nền)
 
-4 ảnh thẻ (Bồ nông, Cá sấu, Hổ, Chim) đã được thay bằng ảnh **tách nền trong suốt** từ [PNGimg](https://pngimg.com/) (đã chuyển sang WebP, bỏ dải chữ cũ — tên con vật vẫn do game hiển thị riêng):
+Tất cả **13 ảnh thẻ** trong pool đã là ảnh **tách nền trong suốt** (WebP có alpha, bỏ dải chữ cũ — tên con vật do game hiển thị riêng).
 
-| Con       | Nguồn                                       |
-| --------- | ------------------------------------------- |
-| Bồ nông   | https://pngimg.com/images/animals/pelican   |
-| Cá sấu    | https://pngimg.com/images/animals/crocodile |
-| Hổ        | https://pngimg.com/images/animals/tiger     |
-| Chim (Mi) | https://pngimg.com/images/animals/sparrow   |
+Nguồn ảnh tách nền:
 
-**Bản quyền:** PNGimg dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — **chỉ dùng phi thương mại, phải ghi credit**. Nếu bạn định dùng game cho mục đích thương mại, hãy thay bằng ảnh có giấy phép phù hợp. Ảnh poster `*_2` và các ảnh nguồn khác vẫn giữ nguyên từ bộ sưu tập gốc.
+| Con                | Nguồn                                                          |
+| ------------------ | -------------------------------------------------------------- |
+| Bồ nông            | https://pngimg.com/images/animals/pelican                      |
+| Capybara           | https://pngimg.com/images/animals/capybara                     |
+| Cá sấu             | https://pngimg.com/images/animals/crocodile                    |
+| Cú mèo             | https://pngimg.com/images/animals/owl                          |
+| Cừu                | https://pngimg.com/images/animals/sheep                        |
+| Hổ                 | https://pngimg.com/images/animals/tiger                        |
+| Mi (chim)          | https://pngimg.com/images/animals/sparrow                      |
+| Sếu                | https://pngimg.com/images/animals/stork                        |
+| Tê giác            | https://pngimg.com/images/animals/rhino                        |
+| Voi                | https://pngimg.com/images/animals/elephants                    |
+| Saola, Tê tê, Vượn | Tách nền bằng `rembg` từ ảnh gốc (`u2netp`, cắt dải chữ trước) |
+
+Poster `*_2` cho 9 con mới được tạo từ chính ảnh thẻ tách nền (nền gradient + tên). 4 poster gốc giữ nguyên.
+
+**Bản quyền:** Ảnh PNGimg dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — **chỉ dùng phi thương mại, phải ghi credit**. Nếu dùng thương mại, hãy thay bằng ảnh có giấy phép phù hợp.
 
 - Tên hiển thị lấy từ `shared/animal-labels.json`; id không có trong file này sẽ hiển thị chính tên file.
 
@@ -138,7 +149,7 @@ npm run sync-assets
 
 `public/assets/` và `manifest.json` **được commit** để GitHub Pages/CI không cần thư mục ảnh gốc. Nếu `ASSET_SRC` không tồn tại (ví dụ trên CI), script bỏ qua và giữ nguyên ảnh đã commit.
 
-Pool hiện tại: **4 con** (bonong, casau, ho, mi). 9 file chỉ có một ảnh bị bỏ qua kèm cảnh báo. Nếu pool rỗng, game hiện thông báo rõ ràng thay vì màn hình trắng.
+Pool hiện tại: **13 con** (bonong, capybara, casau, cumeo, cuu, ho, mi, saola, seu, tegiac, tete, voi, vuon) — tất cả đã có cặp ảnh + poster. Nếu pool rỗng, game hiện thông báo rõ ràng thay vì màn hình trắng.
 
 ---
 
@@ -331,7 +342,7 @@ Các file `public/models/`, `public/wasm/`, `public/assets/` phải được com
 - Chỉ nhận **một tay**, chỉ vuốt **ngang**, và cần đủ sáng. Góc tay/quá xa camera làm giảm độ chính xác.
 - Nhận diện trình duyệt nhúng dựa trên User-Agent, có thể bỏ sót ứng dụng mới.
 - Nút toàn màn hình bị ẩn trên iPhone Safari; wake lock phụ thuộc trình duyệt và có thể bị hệ điều hành thu hồi khi pin yếu.
-- Pool hiện chỉ có 4 con. Thêm ảnh theo mục 4 để phong phú hơn.
+- Pool hiện có 13 con. Thêm ảnh theo mục 4 để phong phú hơn.
 - Ảnh poster `ho_2` và `mi_2` có con vật nằm ngược — đây là **thiết kế gốc** của poster (thông điệp bảo tồn), không phải lỗi hiển thị.
 
 ---
