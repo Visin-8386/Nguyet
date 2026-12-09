@@ -17,8 +17,6 @@ export interface SwipeSample {
   y: number;
   /** Kích thước bàn tay (px): khoảng cách cổ tay – gốc ngón giữa. */
   handSize: number;
-  /** Bàn tay đang mở (theo landmark hoặc category — do GestureEngine quyết định). */
-  isOpen: boolean;
   /** Bàn tay đang nắm (theo landmark — do GestureEngine quyết định). */
   isFist: boolean;
 }
@@ -104,7 +102,8 @@ export class SwipeDetector {
 
   /** Nhận 1 mẫu toạ độ; trả về kết quả vuốt nếu vừa hoàn thành một cú vuốt hợp lệ. */
   push(sample: SwipeSample): SwipeResult | null {
-    const now = sample.t; // Tay nắm rõ ràng → huỷ theo dõi vuốt (giữ nguyên grace cho landmark bị mất tạm thời).
+    const now = sample.t;
+    // Tay nắm rõ ràng → huỷ theo dõi vuốt.
     if (sample.isFist) {
       this.reset();
       return null;
@@ -139,7 +138,7 @@ export class SwipeDetector {
         if (velocityHandsPerSec < this.cfg.velocityHandsPerSec * 0.4) this.armed = true;
         return null;
       }
-      // Bắt đầu theo dõi ngay khi được phép — chờ để thấy quả lớn mới tính.
+      // Bắt đầu theo dõi ngay khi được phép; ngưỡng quãng đường kiểm tra ở dưới.
       this.state = "tracking";
       this.anchor = { t: now, x: f.x, y: f.y };
       this.dir = 0;
@@ -147,7 +146,7 @@ export class SwipeDetector {
       return null;
     }
 
-    // state === "tracking": đang trong cửa sỏ vuốt
+    // state === "tracking": đang trong cửa sổ vuốt
     const anchor = this.anchor;
     if (!anchor) {
       this.state = "idle";

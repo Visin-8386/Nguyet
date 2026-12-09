@@ -8,6 +8,9 @@ coverage
 /hoang
 /assets-src-demo
 
+# Ảnh QR tạo tay (không thuộc ứng dụng)
+/qr-nguyet*.png
+
 # Log hệ thống
 *.log
 .DS_Store

@@ -11,7 +11,6 @@ interface FeedOptions {
   steps: number;
   handSize?: number;
   stepMs?: number;
-  isOpen?: boolean;
   isFist?: boolean;
 }
 
@@ -24,7 +23,6 @@ function feed(detector: SwipeDetector, options: FeedOptions): SwipeResult[] {
       x: options.startX + i * options.dxPerStep,
       y: (options.startY ?? 240) + i * (options.dyPerStep ?? 0),
       handSize: options.handSize ?? 80,
-      isOpen: options.isOpen ?? true,
       isFist: options.isFist ?? false,
     });
     if (result) results.push(result);
@@ -33,7 +31,7 @@ function feed(detector: SwipeDetector, options: FeedOptions): SwipeResult[] {
 }
 
 describe("SwipeDetector", () => {
-  it("nhận cú vuốt phải → trái (direction right)", () => {
+  it("nhận cú vuốt trái → phải (direction right)", () => {
     const detector = new SwipeDetector(FRAME_WIDTH);
     const results = feed(detector, { startX: 120, dxPerStep: 14, steps: 24 });
     expect(results).toHaveLength(1);
@@ -41,7 +39,7 @@ describe("SwipeDetector", () => {
     expect(results[0].endX).toBeGreaterThan(results[0].startX);
   });
 
-  it("nhận cú vuốt trái → phải (direction left)", () => {
+  it("nhận cú vuốt phải → trái (direction left)", () => {
     const detector = new SwipeDetector(FRAME_WIDTH);
     const results = feed(detector, { startX: 520, dxPerStep: -14, steps: 24 });
     expect(results).toHaveLength(1);
@@ -49,7 +47,7 @@ describe("SwipeDetector", () => {
     expect(results[0].endX).toBeLessThan(results[0].startX);
   });
 
-  it("bỏ qua chuyển động chéo (|dy| > 0.5|dx|)", () => {
+  it("bỏ qua chuyển động chéo (|dy| > 0.6|dx|)", () => {
     const detector = new SwipeDetector(FRAME_WIDTH);
     const results = feed(detector, {
       startX: 120,
@@ -75,7 +73,6 @@ describe("SwipeDetector", () => {
         x: 320 + (i % 2 === 0 ? 2 : -2),
         y: 240,
         handSize: 80,
-        isOpen: true,
         isFist: false,
       });
       if (result) results.push(result);
@@ -95,7 +92,7 @@ describe("SwipeDetector", () => {
     expect(results[0].direction).toBe("right");
   });
 
-  it("tay gần xa dài chưa đủ (168px < 0.2x400=80 + ...", () => {
+  it("tay rất lớn: quãng đường ngắn chưa đủ ngưỡng theo kích thước tay", () => {
     const detector = new SwipeDetector(FRAME_WIDTH);
     const results = feed(detector, {
       startX: 100,
@@ -124,26 +121,25 @@ describe("SwipeDetector", () => {
       startX: 120,
       dxPerStep: 18,
       steps: 30,
-      isOpen: false,
       isFist: true,
     });
     expect(results).toHaveLength(0);
   });
 
-  it("cooldown: một tay đường dài chỉ tạo ra một mấu kệt vội", () => {
+  it("cooldown: một cú vuốt dài chỉ tạo một sự kiện", () => {
     const detector = new SwipeDetector(FRAME_WIDTH);
     const results = feed(detector, { startX: 40, dxPerStep: 18, steps: 50 });
     expect(results).toHaveLength(1);
   });
 
-  it("reset xoá trạng thái vượt gia hai cú vuốt kệp nhận được", () => {
+  it("reset xoá trạng thái để cú vuốt kế tiếp nhận được", () => {
     const detector = new SwipeDetector(FRAME_WIDTH);
     expect(feed(detector, { startX: 120, dxPerStep: 14, steps: 24 })).toHaveLength(1);
     detector.reset();
     expect(feed(detector, { startX: 120, dxPerStep: 14, steps: 24 })).toHaveLength(1);
   });
 
-  it("frame width nhỏ làm ngưỡng 10% khung hình nhỏ hơn", () => {
+  it("frame width nhỏ làm ngưỡng theo khung hình nhỏ hơn", () => {
     const detector = new SwipeDetector(320);
     const results = feed(detector, {
       startX: 60,

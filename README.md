@@ -343,6 +343,7 @@ Các file `public/models/`, `public/wasm/`, `public/assets/` phải được com
 - Nhận diện trình duyệt nhúng dựa trên User-Agent, có thể bỏ sót ứng dụng mới.
 - Nút toàn màn hình bị ẩn trên iPhone Safari; wake lock phụ thuộc trình duyệt và có thể bị hệ điều hành thu hồi khi pin yếu.
 - Pool hiện có 13 con. Thêm ảnh theo mục 4 để phong phú hơn.
+- Thư mục ảnh nguồn `hoang/` bị gitignore (không commit) — repo chỉ giữ WebP đã nén. Nên backup ảnh gốc ở nơi khác để có thể tái tạo khi cần.
 - Ảnh poster `ho_2` và `mi_2` có con vật nằm ngược — đây là **thiết kế gốc** của poster (thông điệp bảo tồn), không phải lỗi hiển thị.
 
 ---

@@ -252,7 +252,6 @@ export class GestureEngine {
       x: frame.palm.x * frame.frameWidth,
       y: frame.palm.y * frame.frameHeight,
       handSize: frame.handSize,
-      isOpen: true,
       isFist: frame.isFist,
     });
     if (swipe) {
@@ -341,9 +340,8 @@ export class GestureEngine {
       raw = "fist";
     } else if (frame.isFist && reliableLandmarks && score >= 0.35) {
       // Fallback dựa trên landmark khi MediaPipe phân loại "None".
-      raw = "fist";
-    } else if (reliableLandmarks && !frame.isOpen && category !== "Open_Palm" && score >= 0.2) {
-      // Fallback mềm: tay không xòe và model không nói "Open_Palm" → coi như nắm.
+      // KHÔNG đoán "nắm" chỉ vì tay trông không xòe: lúc vuốt nhanh landmark bị nhoè
+      // và sẽ bị chốt nhầm con vật. Chỉ nhận khi landmark xác nhận rõ là nắm.
       raw = "fist";
     }
 

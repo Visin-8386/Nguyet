@@ -47,6 +47,53 @@ test("vào thẳng camera: video chạy, không request ngoài origin", async ({
   expect(consoleErrors).toEqual([]);
 });
 
+test("luồng chơi bằng bàn phím: chờ → quay → bắt → lật → giới thiệu → quay lại", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const consoleErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && !BENIGN.test(message.text()))
+      consoleErrors.push(message.text());
+  });
+  page.on("pageerror", (error) => consoleErrors.push(error.message));
+
+  await page.goto("/");
+  await expect(page.locator("#game")).toBeVisible({ timeout: 15_000 });
+  const game = page.locator("#game");
+
+  // WAITING --OPEN--> SPINNING
+  await page.keyboard.press("Space");
+  await expect(game).toHaveAttribute("data-state", "SPINNING");
+
+  // SPINNING --FIST--> CAUGHT: tuyệt đối không lộ con vật.
+  await page.keyboard.press("KeyF");
+  await expect(game).toHaveAttribute("data-state", "CAUGHT");
+  await expect(page.locator("#card")).toHaveClass(/is-mystery/);
+  expect(await page.locator("#animal-image").getAttribute("src")).toBeNull();
+
+  // CAUGHT --OPEN--> REVEAL
+  await page.keyboard.press("Space");
+  await expect(game).toHaveAttribute("data-state", "REVEAL");
+  await expect(page.locator("#animal-image")).toHaveAttribute("src", /\.webp/);
+  await expect(page.locator("#animal-name")).not.toBeEmpty();
+
+  // REVEAL --SWIPE_LR--> INTRO
+  await page.keyboard.press("ArrowRight");
+  await expect(game).toHaveAttribute("data-state", "INTRO");
+  await expect(page.locator("#intro-image")).toHaveAttribute("src", /_2\.webp/);
+
+  // INTRO --SWIPE_RL--> REVEAL
+  await page.keyboard.press("ArrowLeft");
+  await expect(game).toHaveAttribute("data-state", "REVEAL");
+
+  // REVEAL --FIST--> SPINNING
+  await page.keyboard.press("KeyF");
+  await expect(game).toHaveAttribute("data-state", "SPINNING");
+
+  expect(consoleErrors).toEqual([]);
+});
+
 test("chặn fetch ra ngoài origin", async ({ page }) => {
   const blocked: string[] = [];
   page.on("requestfailed", (request) => {

@@ -34,7 +34,7 @@ export const GESTURE = {
   exitScore: 0.45,
   /** Cử chỉ phải ổn định liên tục >= 60ms mới được xác nhận. */
   stableMs: 60,
-  /** Mất tay quá 800ms thì coi là không có tay (chịu được tracking chập chờn). */
+  /** Mất tay quá 500ms thì coi là không có tay (chịu được tracking chập chờn). */
   handLostMs: 500,
   /** Bàn tay nhỏ hơn ~28px (quá xa camera) thì không kiểm tra landmark nữa. */
   minHandSizePx: 28,
@@ -45,13 +45,13 @@ export const SWIPE = {
   windowMs: 800,
   /** Thời gian tối thiểu của một cú vuốt (ms) — tránh nhiễu 1 frame. */
   minDurationMs: 60,
-  /** Quãng đường ngang phải >= 0.3 lần kích thước bàn tay (rất dễ kéo). */
+  /** Quãng đường ngang phải >= 0.1 lần kích thước bàn tay (rất dễ kéo). */
   minHandSizeRatio: 0.1,
-  /** ...và >= 15% chiều rộng khung hình. */
+  /** ...và >= 5% chiều rộng khung hình. */
   minFrameRatio: 0.05,
-  /** Ngưỡng vận tốc để bắt đầu theo dõi vuốt: 0.1 "bàn tay/giây". */
+  /** Ngưỡng vận tốc để bắt đầu theo dõi vuốt: 0.05 "bàn tay/giây". */
   velocityHandsPerSec: 0.05,
-  /** Điều kiện vuốt ngang: |dy| <= 0.5 * |dx|. */
+  /** Điều kiện vuốt ngang: |dy| <= 0.6 * |dx|. */
   dyRatioMax: 0.6,
   /** Nghỉ giữa 2 cú vuốt (ms). */
   cooldownMs: 300,
@@ -81,6 +81,8 @@ export const GAME = {
   introIdleTimeoutMs: 60000,
   /** Thời gian tối thiểu hiệu ứng lật thẻ (ms) để không bị cắt khi vuốt/fist đến quá nhanh. */
   revealLockMs: 450,
+  /** Chờ sau khi tự mở hộp (CAUGHT → REVEAL) rồi mới chuyển tiếp cú vuốt sang poster (ms). */
+  swipeAfterOpenMs: 500,
 };
 
 /** Chỉ số landmark dùng để tính tâm lòng bàn tay: cổ tay + gốc 4 ngón. */

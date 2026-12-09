@@ -90,6 +90,17 @@ export class Game {
   private lastSwipeAt = 0;
   private lastSwipeDir = "—";
   private lastSwipeFromRight = false;
+  /** Hẹn giờ chuyển tiếp cú vuốt sau khi tự mở hộp (cần huỷ khi dispose). */
+  private pendingSwipeTimer = 0;
+  /** Vị trí gốc của card-scene khi CHƯA có transform (tránh đọc lại hộp đã biến đổi). */
+  private sceneBaseRect: {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    viewportWidth: number;
+    viewportHeight: number;
+  } | null = null;
 
   private skeletonEnabled = false;
   private perfLevel = 1;
@@ -205,15 +216,16 @@ export class Game {
         this.lastSwipeAt = now();
         this.lastSwipeDir = event.direction === "right" ? "trái→phải" : "phải→trái";
         this.lastSwipeFromRight = event.direction === "left";
-        console.log("[Game] SWIPE", event.direction, "state=", this.state);
         // Nếu đang ở CAUGHT (chưa mở hộp), tự mở hộp rồi kéo poster luôn.
         if (this.state === "CAUGHT") {
           this.dispatch("OPEN");
-          window.setTimeout(() => {
-            if (this.state === "REVEAL") {
+          window.clearTimeout(this.pendingSwipeTimer);
+          this.pendingSwipeTimer = window.setTimeout(() => {
+            this.pendingSwipeTimer = 0;
+            if (this.alive && this.state === "REVEAL") {
               this.dispatch(event.direction === "right" ? "SWIPE_LR" : "SWIPE_RL");
             }
-          }, 500);
+          }, GAME.swipeAfterOpenMs);
         } else {
           this.dispatch(event.direction === "right" ? "SWIPE_LR" : "SWIPE_RL");
         }
@@ -514,10 +526,33 @@ export class Game {
     const px = cover.offsetX + frame.palm.x * frame.frameWidth * cover.scale;
     const py = cover.offsetY + frame.palm.y * frame.frameHeight * cover.scale;
     const filtered = this.palmFilter.filter(px, py, timestamp);
-    // Dùng vị trí thực của card-scene (không phải center màn hình) để bám lòng bàn tay chính xác.
-    const rect = scene.getBoundingClientRect();
-    const offsetX = filtered.x - (rect.left + rect.width / 2);
-    const offsetY = filtered.y - (rect.top + rect.height / 2);
+    // getBoundingClientRect() trả hộp ĐÃ áp transform của khung trước → nếu đọc lại mỗi
+    // khung sẽ tạo vòng lặp phản hồi (thẻ nhảy 0 ↔ vị trí đúng). Đo một lần khi chưa
+    // có transform và chỉ đo lại khi viewport đổi kích thước.
+    let base = this.sceneBaseRect;
+    if (
+      !base ||
+      base.viewportWidth !== window.innerWidth ||
+      base.viewportHeight !== window.innerHeight
+    ) {
+      const previousTransform = scene.style.transform;
+      scene.style.transform = "";
+      const rect = scene.getBoundingClientRect();
+      scene.style.transform = previousTransform;
+      // Thẻ đang display:none → hộp rỗng, không cache (sẽ đo lại khi hiện).
+      if (rect.width === 0 || rect.height === 0) return;
+      base = {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+      };
+      this.sceneBaseRect = base;
+    }
+    const offsetX = filtered.x - (base.left + base.width / 2);
+    const offsetY = filtered.y - (base.top + base.height / 2);
     const scale = Math.max(0.3, Math.min(0.7, frame.handSize / 300));
     scene.style.transition = "transform 0.08s linear";
     scene.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
@@ -669,6 +704,9 @@ export class Game {
     // Không return sớm: có thể đang tải dở camera/model khi người dùng rời trang.
     this.alive = false;
     this.paused = true;
+    window.clearTimeout(this.pendingSwipeTimer);
+    this.pendingSwipeTimer = 0;
+    this.sceneBaseRect = null;
     if (this.rvfcHandle) {
       this.view.video.cancelVideoFrameCallback?.(this.rvfcHandle);
       this.rvfcHandle = 0;
